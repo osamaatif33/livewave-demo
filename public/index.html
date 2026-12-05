@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1" />
+<meta name="theme-color" content="#08080D" />
+<title>LiveWave</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='9' fill='%236366F1'/><path d='M6 19c3-8 5-8 8 0s5 8 8 0' stroke='white' stroke-width='2.6' fill='none' stroke-linecap='round'/></svg>" />
+<link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= FEED ================= -->
+  <section class="screen is-active" id="screen-feed">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" data-icon="wave"></span>
+        <span class="brand-word">Live<span>Wave</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-join" aria-label="Join with a code" data-icon="hash"></button>
+        <button class="avatar avatar-sm" id="feed-me" style="--hue:262">O</button>
+      </div>
+    </header>
+
+    <div class="chips" id="feed-chips"></div>
+
+    <div class="feed-scroll" id="feed-scroll">
+      <div class="section-head">
+        <h2>Live now</h2>
+        <span class="count-pill" id="feed-count">0 streams</span>
+      </div>
+      <div class="feed-grid" id="feed-grid"></div>
+      <div class="feed-foot">LiveWave demo · every stream here is a real WebRTC session</div>
+    </div>
+
+    <nav class="tabbar"><button class="tab"><span class="ico" data-icon="home"></span><span>Home</span></button><button class="tab"><span class="ico" data-icon="compass"></span><span>Discover</span></button><button class="tab tab-live" id="tab-golive"><span class="ico" data-icon="plus"></span><span>Go live</span></button><button class="tab"><span class="ico" data-icon="inbox"></span><span>Inbox</span></button><button class="tab is-active"><span class="ico" data-icon="user"></span><span>Profile</span></button></nav>
+  </section>
+
+  <!-- ================= LIVE ROOM (viewer) ================= -->
+  <section class="screen screen-live" id="screen-live">
+    <video id="remote-video" autoplay playsinline muted></video>
+    <div class="live-fallback" id="live-fallback">
+      <div class="spinner"></div>
+      <p id="live-fallback-text">Connecting to the stream…</p>
+    </div>
+    <div class="scrim scrim-top"></div>
+    <div class="scrim scrim-bottom"></div>
+
+    <header class="live-head">
+      <button class="host-pill" id="live-host-pill">
+        <span class="avatar avatar-xs" id="live-host-avatar">N</span>
+        <span class="host-meta">
+          <strong id="live-host-name">Host</strong>
+          <small id="live-host-subs">0 followers</small>
+        </span>
+      </button>
+      <button class="follow-btn" id="live-follow">Follow</button>
+      <div class="live-right">
+        <div class="pill-stat"><span class="dot-live"></span><span id="live-viewers">1</span></div>
+        <button class="icon-btn ghost" id="live-close" data-icon="close" aria-label="Close"></button>
+      </div>
+    </header>
+
+    <div class="live-tag" id="live-tag"><span class="dot-live"></span>LIVE</div>
+
+    <div class="chat-stream" id="chat-stream"></div>
+
+    <div class="live-composer">
+      <div class="composer-input">
+        <input id="chat-input" type="text" placeholder="Say something nice…" autocomplete="off" />
+      </div>
+      <button class="round-btn" id="btn-gift" data-icon="gift" aria-label="Send a gift"></button>
+      <button class="round-btn" id="btn-share" data-icon="share" aria-label="Share"></button>
+    </div>
+
+    <div class="gift-fx" id="gift-fx"></div>
+  </section>
+
+  <!-- ================= HOST STUDIO ================= -->
+  <section class="screen screen-studio" id="screen-studio">
+    <header class="studio-top">
+      <button class="icon-btn ghost" id="studio-back" data-icon="close" aria-label="Close studio"></button>
+      <div class="live-right">
+        <div class="pill-stat studio-only-live" hidden><span class="dot-live"></span><span id="studio-viewers">1</span></div>
+        <div class="pill-stat studio-only-live" hidden><span id="studio-timer">00:00</span></div>
+      </div>
+    </header>
+
+    <div class="studio-preview">
+      <video id="local-video" autoplay playsinline muted></video>
+      <div class="preview-tag" id="preview-tag">Camera preview</div>
+    </div>
+
+    <div class="studio-body">
+      <!-- pre-live -->
+      <div class="studio-setup" id="studio-setup">
+        <h1>Go live</h1>
+        <p class="muted">This is your preview. Pick a video source, give the stream a title and choose a category.</p>
+        <div class="field">
+          <span>Video source</span>
+          <div class="chips chips-wrap" id="studio-source">
+            <button class="chip is-active" data-source="camera">Camera</button>
+            <button class="chip" data-source="clip">Demo clip</button>
+          </div>
+        </div>
+        <label class="field">
+          <span>Stream title</span>
+          <input id="studio-title" maxlength="70" value="Late night talk, come say hi" />
+        </label>
+        <div class="field">
+          <span>Category</span>
+          <div class="chips chips-wrap" id="studio-categories"></div>
+        </div>
+        <button class="btn-primary" id="btn-golive">Start streaming</button>
+        <p class="fineprint">Gifts are free in this demo. Nothing here charges money.</p>
+      </div>
+
+      <!-- live -->
+      <div class="studio-live" id="studio-live" hidden>
+        <div class="code-card">
+          <div>
+            <small>Room code</small>
+            <strong id="studio-code">------</strong>
+          </div>
+          <button class="btn-ghost" id="btn-copy-code"><span class="ico" data-icon="copy"></span>Copy</button>
+        </div>
+        <div class="studio-chat" id="studio-chat"></div>
+        <div class="studio-actions">
+          <button class="btn-danger" id="btn-endlive">End live</button>
+          <button class="round-btn" id="btn-studio-share" data-icon="share" aria-label="Share"></button>
+        </div>
+      </div>
+    </div>
+    <div class="gift-fx" id="studio-fx"></div>
+  </section>
+
+  <!-- ================= PROFILE ================= -->
+  <section class="screen" id="screen-profile">
+    <div class="profile-scroll">
+      <div class="profile-cover" id="profile-cover">
+        <button class="icon-btn ghost back" id="profile-back" data-icon="back" aria-label="Back"></button>
+        <div class="cover-glow"></div>
+      </div>
+      <div class="profile-head">
+        <div class="avatar avatar-xl" id="profile-avatar" style="--hue:268">N</div>
+        <div class="profile-id">
+          <h1 id="profile-name">Nour Adel <span class="verified" id="profile-verified" data-icon="check"></span></h1>
+          <p class="muted" id="profile-handle">@nour.adel</p>
+        </div>
+      </div>
+      <div class="profile-stats">
+        <div><strong id="stat-followers">0</strong><span>Followers</span></div>
+        <div><strong id="stat-following">0</strong><span>Following</span></div>
+        <div><strong id="stat-gifts">0</strong><span>Gifts</span></div>
+      </div>
+      <p class="profile-bio" id="profile-bio"></p>
+      <div class="profile-actions">
+        <button class="btn-primary" id="profile-follow">Follow</button>
+        <button class="btn-ghost" id="profile-share"><span class="ico" data-icon="share"></span>Share</button>
+      </div>
+      <div class="section-head"><h2>Recent lives</h2></div>
+      <div class="profile-lives" id="profile-lives"></div>
+    </div>
+    <nav class="tabbar">
+      <button class="tab"><span class="ico" data-icon="home"></span><span>Home</span></button>
+      <button class="tab"><span class="ico" data-icon="compass"></span><span>Discover</span></button>
+      <button class="tab tab-live"><span class="ico" data-icon="plus"></span><span>Go live</span></button>
+      <button class="tab"><span class="ico" data-icon="inbox"></span><span>Inbox</span></button>
+      <button class="tab is-active"><span class="ico" data-icon="user"></span><span>Profile</span></button>
+    </nav>
+  </section>
+
+  <!-- ================= END SUMMARY ================= -->
+  <section class="screen screen-summary" id="screen-summary">
+    <div class="summary-scroll">
+      <div class="summary-badge" data-icon="sparkle"></div>
+      <p class="eyebrow">Live ended</p>
+      <h1 id="summary-title">Your stream</h1>
+      <p class="muted" id="summary-sub">Here is how it went.</p>
+
+      <div class="summary-hero">
+        <div class="hero-stat"><strong id="sum-duration">00:00</strong><span>Duration</span></div>
+        <div class="hero-divider"></div>
+        <div class="hero-stat"><strong id="sum-peak">0</strong><span>Peak viewers</span></div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="mini-stat"><span data-icon="gift"></span><strong id="sum-gifts">0</strong><small>Gifts</small></div>
+        <div class="mini-stat"><span data-icon="chat"></span><strong id="sum-messages">0</strong><small>Messages</small></div>
+        <div class="mini-stat"><span data-icon="user"></span><strong id="sum-followers">0</strong><small>New followers</small></div>
+        <div class="mini-stat"><span data-icon="eye"></span><strong id="sum-gifters">0</strong><small>Gifters</small></div>
+      </div>
+
+      <div class="summary-list">
+        <div class="section-head"><h2>Top gifters</h2></div>
+        <div id="summary-gifters" class="rank-list"></div>
+      </div>
+
+      <div class="summary-actions">
+        <button class="btn-primary" id="summary-done">Back to feed</button>
+        <button class="btn-ghost" id="summary-share"><span class="ico" data-icon="share"></span>Share recap</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SHEETS ================= -->
+  <div class="sheet-scrim" id="sheet-scrim"></div>
+
+  <div class="sheet" id="sheet-gifts">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Send a gift</h2>
+      <span class="free-pill">Free in demo</span>
+    </div>
+    <div class="gift-grid" id="gift-grid"></div>
+    <p class="fineprint">Gifts are animated reactions. No payments, no coins, nothing to buy.</p>
+  </div>
+
+  <div class="sheet sheet-tall" id="sheet-leaderboard">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>Top gifters</h2>
+      <span class="muted" id="lb-sub">this stream</span>
+    </div>
+    <div class="rank-list" id="leaderboard-list"></div>
+  </div>
+
+  <div class="sheet" id="sheet-share">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h2>Share this live</h2></div>
+    <div class="share-code">
+      <div><small>Room code</small><strong id="share-code">------</strong></div>
+      <button class="btn-ghost" id="share-copy"><span class="ico" data-icon="copy"></span>Copy link</button>
+    </div>
+    <div class="share-row">
+      <button class="share-item"><span class="ico" data-icon="message"></span><span>Message</span></button>
+      <button class="share-item"><span class="ico" data-icon="mail"></span><span>Email</span></button>
+      <button class="share-item"><span class="ico" data-icon="link"></span><span>Copy link</span></button>
+      <button class="share-item"><span class="ico" data-icon="more"></span><span>More</span></button>
+    </div>
+  </div>
+
+  <div class="sheet" id="sheet-join">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><h2>Join a live</h2></div>
+    <p class="muted small">Enter the 6 character room code the host shared with you.</p>
+    <label class="field">
+      <input id="join-code" class="code-input" placeholder="ABC123" maxlength="6" autocapitalize="characters" />
+    </label>
+    <button class="btn-primary" id="join-go">Join stream</button>
+    <p class="fineprint" id="join-error"></p>
+  </div>
+
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>

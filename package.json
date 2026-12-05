@@ -1,0 +1,19 @@
+{
+  "name": "livewave",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LiveWave - a TikTok-style live streaming web app demo (WebRTC video, real-time chat, gifts, leaderboard)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "capture": "node tools/capture.js"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "socket.io": "^4.8.4"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^26.0.0"
+  },
+  "license": "MIT"
+}

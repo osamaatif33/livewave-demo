@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>LiveWave demo clip</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #05050a; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="clip"></canvas>
+<script type="module">
+  import { drawScene } from '/js/scene.js';
+  const q = new URLSearchParams(location.search);
+  const palette = q.get('palette') || 'night';
+  const t0 = parseFloat(q.get('t') || '0');
+  const still = q.has('still');
+  const canvas = document.getElementById('clip');
+  canvas.width = 1080;
+  canvas.height = 1920;
+  const ctx = canvas.getContext('2d');
+  if (still) {
+    drawScene(ctx, canvas.width, canvas.height, t0, palette);
+  } else {
+    const started = performance.now();
+    const loop = () => {
+      drawScene(ctx, canvas.width, canvas.height, (performance.now() - started) / 1000 + t0, palette);
+      requestAnimationFrame(loop);
+    };
+    loop();
+  }
+  window.__clip = { canvas, ctx, drawScene, palette };
+  document.body.dataset.ready = '1';
+</script>
+</body>
+</html>
