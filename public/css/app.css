@@ -68,6 +68,7 @@ svg { display: block; }
   background: var(--bg);
 }
 .screen.is-active { display: flex; }
+[hidden] { display: none !important; }
 
 /* ---------------------------------------------------------------- icons */
 [data-icon] { display: inline-flex; align-items: center; justify-content: center; }
@@ -478,7 +479,7 @@ svg { display: block; }
 }
 
 /* ---------------------------------------------------------------- studio */
-.screen-studio { display: flex; flex-direction: column; background: var(--bg); }
+.screen-studio { flex-direction: column; background: var(--bg); }
 .studio-top {
   display: flex; align-items: center; justify-content: space-between;
   padding: 14px 16px 10px; flex: none;
