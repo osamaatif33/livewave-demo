@@ -49,6 +49,7 @@ body { letter-spacing: -0.01em; }
   max-width: 480px;
   margin: 0 auto;
   overflow: hidden;
+  overflow: clip;
   background: var(--bg);
 }
 
